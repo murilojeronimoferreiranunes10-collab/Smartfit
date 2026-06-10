@@ -1,0 +1,258 @@
+<mxfile host="app.diagrams.net" modified="2024-01-01T00:00:00.000Z" agent="Claude" version="21.0.0" type="device">
+  <diagram id="carefit-arch" name="CareFit lamp003 – Arquitetura">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- TÍTULO -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <mxCell id="title" value="CareFit – lamp003 | Arquitetura do Sistema IoT" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#1a1a2e;" vertex="1" parent="1">
+          <mxGeometry x="350" y="20" width="960" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- ZONA 1: SENSORES -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <mxCell id="zone_sensors" value="🔬  SENSORES" style="swimlane;startSize=30;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=11;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="200" height="420" as="geometry" />
+        </mxCell>
+
+        <!-- DHT22 -->
+        <mxCell id="dht22" value="&lt;b&gt;DHT22&lt;/b&gt;&lt;br/&gt;Temperatura&lt;br/&gt;GPIO 4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="70" y="120" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Potenciômetro -->
+        <mxCell id="pot" value="&lt;b&gt;Potenciômetro&lt;/b&gt;&lt;br/&gt;Simula MAX30102&lt;br/&gt;BPM + SpO₂&lt;br/&gt;GPIO 34 (ADC)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="70" y="210" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- MPU6050 -->
+        <mxCell id="mpu" value="&lt;b&gt;MPU6050&lt;/b&gt;&lt;br/&gt;Acelerômetro&lt;br/&gt;Contagem de Passos&lt;br/&gt;I²C (SDA 21 / SCL 22)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="70" y="310" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- OLED -->
+        <mxCell id="oled" value="&lt;b&gt;OLED SSD1306&lt;/b&gt;&lt;br/&gt;128×64 px&lt;br/&gt;Display local&lt;br/&gt;I²C (0x3C)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="70" y="410" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- ZONA 2: ESP32 – FIRMWARE -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <mxCell id="zone_esp32" value="⚙️  ESP32 – FIRMWARE" style="swimlane;startSize=30;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;fontSize=11;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="290" y="80" width="560" height="540" as="geometry" />
+        </mxCell>
+
+        <!-- setup() -->
+        <mxCell id="setup" value="&lt;b&gt;setup()&lt;/b&gt;&lt;br/&gt;Wire.begin · dht.begin&lt;br/&gt;initMPU · initDisplay&lt;br/&gt;connectWiFi (boot 15s)&lt;br/&gt;mqttClient.setServer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="320" y="120" width="180" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- loop() -->
+        <mxCell id="loop" value="&lt;b&gt;loop()&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="540" y="120" width="100" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Wi-Fi check -->
+        <mxCell id="wifi_check" value="&lt;b&gt;Wi-Fi?&lt;/b&gt;&lt;br/&gt;WL_CONNECTED&lt;br/&gt;retry 10 s" style="rhombus;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="335" y="230" width="150" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- MQTT check -->
+        <mxCell id="mqtt_check" value="&lt;b&gt;MQTT?&lt;/b&gt;&lt;br/&gt;connected()&lt;br/&gt;retry 5 s" style="rhombus;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="510" y="230" width="150" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- readDHT22 -->
+        <mxCell id="read_dht" value="readDHT22()&lt;br/&gt;temperature" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="310" y="360" width="120" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- readPot -->
+        <mxCell id="read_pot" value="readPotenciometro()&lt;br/&gt;heartRate · spo2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="450" y="360" width="140" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- countSteps -->
+        <mxCell id="count_steps" value="countSteps()&lt;br/&gt;stepCount (MPU6050)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="610" y="360" width="140" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- publishMetrics -->
+        <mxCell id="publish" value="&lt;b&gt;publishMetrics()&lt;/b&gt;&lt;br/&gt;JSON: device · ts · bpm&lt;br/&gt;spo2 · steps · temp&lt;br/&gt;Alertas: high_bpm · low_spo2&lt;br/&gt;Achievement: step_goal" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="350" y="450" width="200" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- updateDisplay -->
+        <mxCell id="update_display" value="&lt;b&gt;updateDisplay()&lt;/b&gt;&lt;br/&gt;FC · SpO₂ · Passos&lt;br/&gt;Temp · Status rede" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="580" y="450" width="160" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- mqttCallback -->
+        <mxCell id="callback" value="&lt;b&gt;mqttCallback()&lt;/b&gt;&lt;br/&gt;@on → publica s|on&lt;br/&gt;@off → publica s|off" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="580" y="560" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Timer 5s -->
+        <mxCell id="timer" value="Timer 5 s&lt;br/&gt;PUBLISH_INTERVAL" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="370" y="560" width="140" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- ZONA 3: REDE -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <mxCell id="zone_net" value="🌐  REDE" style="swimlane;startSize=30;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;fontSize=11;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="910" y="80" width="220" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- Wi-Fi -->
+        <mxCell id="wifi" value="&lt;b&gt;Wi-Fi&lt;/b&gt;&lt;br/&gt;SSID: Wokwi-GUEST&lt;br/&gt;ESP32 WiFiClient" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="930" y="120" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- MQTT Broker -->
+        <mxCell id="broker" value="&lt;b&gt;MQTT Broker&lt;/b&gt;&lt;br/&gt;74.235.202.170:1883&lt;br/&gt;PubSubClient" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="930" y="210" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- ZONA 4: FIWARE / BACKEND -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <mxCell id="zone_fiware" value="☁️  FIWARE / BACKEND" style="swimlane;startSize=30;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=11;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="910" y="320" width="220" height="300" as="geometry" />
+        </mxCell>
+
+        <!-- Orion CB -->
+        <mxCell id="orion" value="&lt;b&gt;Orion Context Broker&lt;/b&gt;&lt;br/&gt;Entidade: lamp003&lt;br/&gt;Atributos: bpm, spo2&lt;br/&gt;steps, temp, status" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="930" y="360" width="160" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- IoT Agent -->
+        <mxCell id="iot_agent" value="&lt;b&gt;IoT Agent MQTT&lt;/b&gt;&lt;br/&gt;/TEF/lamp003/..." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="930" y="470" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Dashboard -->
+        <mxCell id="dashboard" value="&lt;b&gt;Dashboard&lt;/b&gt;&lt;br/&gt;Visualização&lt;br/&gt;em tempo real" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="930" y="560" width="160" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- TÓPICOS MQTT – legenda lateral -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <mxCell id="zone_topics" value="📡  TÓPICOS MQTT" style="swimlane;startSize=30;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=11;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="910" y="640" width="380" height="220" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t1" value="SUB  /TEF/lamp003/cmd  →  comandos (@on/@off)" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="920" y="680" width="360" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" value="PUB  /TEF/lamp003/attrs  →  JSON completo" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="920" y="705" width="360" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t3" value="PUB  /TEF/lamp003/attrs/bpm  →  frequência cardíaca" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="920" y="730" width="360" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t4" value="PUB  /TEF/lamp003/attrs/spo2  →  saturação O₂" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="920" y="755" width="360" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t5" value="PUB  /TEF/lamp003/attrs/sensor  →  temperatura" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="920" y="780" width="360" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t6" value="PUB  /TEF/lamp003/attrs/alert  →  high_bpm | low_spo2" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="920" y="805" width="360" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t7" value="PUB  /TEF/lamp003/attrs/achievement  →  step_goal" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="920" y="830" width="360" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- CONEXÕES -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+
+        <!-- Sensores → Firmware (leitura) -->
+        <mxCell id="e_dht_read" style="edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#d6b656;" edge="1" source="dht22" target="read_dht" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pot_read" style="edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#d6b656;" edge="1" source="pot" target="read_pot" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_mpu_read" style="edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#d6b656;" edge="1" source="mpu" target="count_steps" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- publish → updateDisplay -->
+        <mxCell id="e_pub_disp" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#82b366;" edge="1" source="publish" target="update_display" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- updateDisplay → OLED -->
+        <mxCell id="e_disp_oled" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#82b366;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" source="update_display" target="oled" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- publish → broker (MQTT PUB) -->
+        <mxCell id="e_pub_broker" value="PUBLISH" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#9673a6;fontStyle=1;fontSize=9;" edge="1" source="publish" target="broker" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- broker → callback (SUBSCRIBE) -->
+        <mxCell id="e_broker_cb" value="SUBSCRIBE" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#9673a6;fontStyle=1;fontSize=9;" edge="1" source="broker" target="callback" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- broker → IoT Agent -->
+        <mxCell id="e_broker_iot" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#82b366;" edge="1" source="broker" target="iot_agent" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- IoT Agent → Orion -->
+        <mxCell id="e_iot_orion" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#82b366;" edge="1" source="iot_agent" target="orion" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Orion → Dashboard -->
+        <mxCell id="e_orion_dash" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#82b366;" edge="1" source="orion" target="dashboard" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Wi-Fi → broker -->
+        <mxCell id="e_wifi_broker" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#6c8ebf;" edge="1" source="wifi" target="broker" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- setup → loop -->
+        <mxCell id="e_setup_loop" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#b85450;" edge="1" source="setup" target="loop" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- loop → wifi_check -->
+        <mxCell id="e_loop_wifi" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#b85450;" edge="1" source="loop" target="wifi_check" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- wifi_check → mqtt_check (OK) -->
+        <mxCell id="e_wifi_mqtt" value="OK" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#6c8ebf;fontStyle=1;fontSize=9;" edge="1" source="wifi_check" target="mqtt_check" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- mqtt_check → read_dht (OK) -->
+        <mxCell id="e_mqtt_read" value="OK" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#6c8ebf;fontStyle=1;fontSize=9;" edge="1" source="mqtt_check" target="read_dht" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- reads → publish via timer -->
+        <mxCell id="e_reads_timer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#666666;" edge="1" source="read_dht" target="timer" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_timer_pub" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#666666;" edge="1" source="timer" target="publish" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
