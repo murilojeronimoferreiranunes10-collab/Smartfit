@@ -4,21 +4,11 @@ Dispositivo IoT de monitoramento de saúde e atividade física baseado em **ESP3
 
 ---
 
-## Sumário
+## Arquitetura do Sistema
 
-- [Visão Geral](#visão-geral)
-- [Hardware Utilizado](#hardware-utilizado)
-- [Pinagem](#pinagem)
-- [Dependências de Software](#dependências-de-software)
-- [Tópicos MQTT](#tópicos-mqtt)
-- [Lógica de Sensores](#lógica-de-sensores)
-- [Display OLED](#display-oled)
-- [Alertas e Conquistas](#alertas-e-conquistas)
-- [Fluxo de Reconexão](#fluxo-de-reconexão)
-- [Como Compilar e Gravar](#como-compilar-e-gravar)
-- [Estrutura do Projeto](#estrutura-do-projeto)
+A arquitetura do SmartFit é composta por um dispositivo ESP32 responsável pela coleta dos dados dos sensores, publicação via MQTT e integração com a plataforma FIWARE.
 
----
+![Arquitetura SmartFit](docs/Drawio.png)
 
 ## Visão Geral
 
