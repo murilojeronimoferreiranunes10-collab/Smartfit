@@ -1,79 +1,107 @@
-# SmartFit
+# 🩺 SmartFit
 
-Dispositivo IoT de monitoramento de saúde e atividade física baseado em **ESP32**, integrado a uma plataforma FIWARE via **MQTT**. Coleta batimentos cardíacos, saturação de oxigênio (SpO₂), temperatura corporal e contagem de passos, exibindo os dados em tempo real em um display OLED e publicando-os em um broker MQTT.
+<div align="center">
+
+![ESP32](https://img.shields.io/badge/ESP32-IoT-blue)
+![MQTT](https://img.shields.io/badge/MQTT-FIWARE-green)
+![Arduino](https://img.shields.io/badge/Arduino-C%2B%2B-orange)
+![Status](https://img.shields.io/badge/Status-Functional-success)
+
+### Monitoramento Inteligente de Saúde e Atividade Física
+
+Sistema IoT baseado em ESP32 para monitoramento em tempo real de sinais vitais e atividade física, integrado à plataforma FIWARE através do protocolo MQTT.
+
+</div>
 
 ---
 
-## Arquitetura do Sistema
+## 📖 Sobre o Projeto
 
-A arquitetura do SmartFit é composta por um dispositivo ESP32 responsável pela coleta dos dados dos sensores, publicação via MQTT e integração com a plataforma FIWARE.
+O **SmartFit** é uma solução IoT desenvolvida para monitorar indicadores de saúde e atividade física em tempo real.
 
-![Arquitetura SmartFit](docs/Drawio.png)
+O dispositivo coleta informações dos sensores conectados ao ESP32, processa os dados localmente e os envia para uma plataforma FIWARE via MQTT, permitindo acompanhamento remoto através de dashboards e aplicações web.
 
-## Visão Geral
+### Dados Monitorados
 
+* ❤️ Frequência Cardíaca (BPM)
+* 🫁 Saturação de Oxigênio (SpO₂)
+* 🌡️ Temperatura Corporal
+* 👣 Contagem de Passos
+* 📶 Status de Conectividade
+
+---
+
+# 🏗️ Arquitetura do Sistema
+
+<div align="center">
+
+![Arquitetura SmartFit](Drawio.png)
+
+</div>
+
+### Fluxo de Funcionamento
+
+```text
+Sensores
+   ↓
+ESP32
+   ↓
+Broker MQTT
+   ↓
+FIWARE
+   ↓
+Dashboard / Backend
 ```
-ESP32  →  MQTT Broker (FIWARE)  →  Dashboard / Backend
-```
-
-O firmware lê sensores a cada ciclo do `loop()`, publica métricas no broker MQTT a cada **5 segundos** e atualiza o display OLED. A reconexão Wi-Fi e MQTT é **não-bloqueante**: o dispositivo continua exibindo dados localmente mesmo sem conectividade.
 
 ---
 
-## Hardware Utilizado
+# ⚙️ Hardware Utilizado
 
-| Componente | Função |
-|---|---|
-| ESP32 | Microcontrolador principal |
-| DHT22 | Temperatura ambiente/corporal |
-| Potenciômetro (GPIO 34) | Simula o sensor MAX30102 (BPM + SpO₂) |
-| MPU6050 (I²C) | Acelerômetro para contagem de passos |
-| Display OLED SSD1306 128×64 (I²C) | Exibição local dos dados |
-
-> **Nota de simulação:** Em ambiente Wokwi, o MAX30102 é substituído por um potenciômetro no GPIO 34. As zonas fisiológicas são mapeadas a partir do valor ADC (0–4095).
+| Componente    | Função                         |
+| ------------- | ------------------------------ |
+| ESP32         | Microcontrolador principal     |
+| DHT22         | Leitura de temperatura         |
+| Potenciômetro | Simulação do MAX30102          |
+| MPU6050       | Detecção de movimento e passos |
+| OLED SSD1306  | Exibição local dos dados       |
 
 ---
 
-## Pinagem
+# 🔌 Pinagem
 
-| Sinal | GPIO |
-|---|---|
-| DHT22 – Data | 4 |
-| Potenciômetro (MAX30102 sim.) | 34 (somente leitura) |
-| I²C – SDA (MPU6050 + OLED) | 21 |
-| I²C – SCL (MPU6050 + OLED) | 22 |
-
----
-
-## Dependências de Software
-
-Instale pelo **Arduino Library Manager** ou **PlatformIO**:
-
-| Biblioteca | Versão recomendada |
-|---|---|
-| `WiFi` | built-in (ESP32 Arduino core) |
-| `PubSubClient` | ≥ 2.8 |
-| `DHT sensor library` (Adafruit) | ≥ 1.4 |
-| `Adafruit MPU6050` | ≥ 2.2 |
-| `Adafruit SSD1306` | ≥ 2.5 |
-| `ArduinoJson` | ≥ 6.x |
-| `Adafruit GFX Library` | ≥ 1.11 (dependência do SSD1306) |
+| Dispositivo   | GPIO    |
+| ------------- | ------- |
+| DHT22 Data    | GPIO 4  |
+| Potenciômetro | GPIO 34 |
+| OLED SDA      | GPIO 21 |
+| OLED SCL      | GPIO 22 |
+| MPU6050 SDA   | GPIO 21 |
+| MPU6050 SCL   | GPIO 22 |
 
 ---
 
-## Tópicos MQTT
+# 📡 Comunicação MQTT
 
-| Direção | Tópico | Conteúdo |
-|---|---|---|
-| Subscribe | `/TEF/lamp003/cmd` | Comandos: `lamp003@on\|` / `lamp003@off\|` |
-| Publish | `/TEF/lamp003/attrs` | JSON com todas as métricas |
-| Publish | `/TEF/lamp003/attrs/bpm` | Frequência cardíaca (int) |
-| Publish | `/TEF/lamp003/attrs/spo2` | Saturação O₂ (float, 1 casa) |
-| Publish | `/TEF/lamp003/attrs/sensor` | Temperatura (float, 1 casa) |
-| Publish | `/TEF/lamp003/attrs/alert` | `high_bpm` ou `low_spo2` |
-| Publish | `/TEF/lamp003/attrs/achievement` | `step_goal` (≥ 5.000 passos) |
+## Tópicos Publicados
 
-### Payload JSON (attrs)
+| Tópico                           | Descrição             |
+| -------------------------------- | --------------------- |
+| `/TEF/lamp003/attrs`             | Dados completos       |
+| `/TEF/lamp003/attrs/bpm`         | Frequência cardíaca   |
+| `/TEF/lamp003/attrs/spo2`        | Saturação de oxigênio |
+| `/TEF/lamp003/attrs/sensor`      | Temperatura           |
+| `/TEF/lamp003/attrs/alert`       | Alertas médicos       |
+| `/TEF/lamp003/attrs/achievement` | Conquistas            |
+
+## Tópico Assinado
+
+| Tópico             |
+| ------------------ |
+| `/TEF/lamp003/cmd` |
+
+---
+
+# 📄 Exemplo de Payload
 
 ```json
 {
@@ -88,87 +116,141 @@ Instale pelo **Arduino Library Manager** ou **PlatformIO**:
 
 ---
 
-## Lógica de Sensores
+# 🧠 Lógica dos Sensores
 
-### DHT22 – Temperatura
-Leitura direta via `dht.readTemperature()`. Valores `NaN` são descartados e o último valor válido é mantido.
+## ❤️ BPM e Saturação (MAX30102 Simulado)
 
-### Potenciômetro → BPM + SpO₂ (simulação MAX30102)
+O potenciômetro substitui o sensor MAX30102 durante a simulação no Wokwi.
 
-O ADC 12-bit (0–4095) é dividido em quatro zonas:
-
-| Faixa ADC | Estado | BPM | SpO₂ |
-|---|---|---|---|
-| < 50 | Sem dedo | 0 | 0% |
-| 50 – 799 | Repouso | 50–65 | 95–96% |
-| 800 – 2.799 | Normal | 65–100 | 96–99% |
-| 2.800 – 4.095 | Esforço | 100–180 | 92–96% |
-
-Ruído fisiológico é adicionado via `random()` para simular variabilidade real.
-
-### MPU6050 – Contagem de Passos
-A cada leitura, calcula a magnitude do vetor de aceleração. Se a variação em relação à leitura anterior for maior que **2,5 m/s²**, incrementa `stepCount`. Threshold ajustável conforme sensibilidade desejada.
+| ADC         | Estado         |
+| ----------- | -------------- |
+| 0 - 49      | Sem dedo       |
+| 50 - 799    | Repouso        |
+| 800 - 2799  | Normal         |
+| 2800 - 4095 | Esforço físico |
 
 ---
 
-## Display OLED
+## 👣 Contagem de Passos
 
-Layout da tela 128×64 px:
+O MPU6050 calcula a magnitude da aceleração.
 
+Quando:
+
+```text
+ΔAceleração > 2.5 m/s²
 ```
+
+um novo passo é registrado.
+
+---
+
+## 🌡️ Temperatura
+
+Obtida através do sensor DHT22.
+
+Valores inválidos (NaN) são descartados automaticamente.
+
+---
+
+# 🖥️ Interface OLED
+
+```text
 lamp003                OK
-FC:  72 bpm
-SpO2: 98.2%
-Passos: 1340
-Temp: 36.5 C
+
+FC:      72 bpm
+SpO2:    98.2%
+Passos:  1340
+Temp:    36.5 C
 ```
 
-O status de rede é exibido no canto superior direito: `OK`, `NoMQTT` ou `NoWiFi`.
+### Status de Rede
+
+| Status | Significado        |
+| ------ | ------------------ |
+| OK     | Tudo conectado     |
+| NoMQTT | MQTT desconectado  |
+| NoWiFi | Wi-Fi desconectado |
 
 ---
 
-## Alertas e Conquistas
+# 🚨 Alertas Inteligentes
 
-| Condição | Tópico | Payload |
-|---|---|---|
-| BPM > 100 | `.../alert` | `high_bpm` |
-| SpO₂ > 0 e < 94% | `.../alert` | `low_spo2` |
-| Passos ≥ 5.000 | `.../achievement` | `step_goal` |
+| Evento          | Condição      |
+| --------------- | ------------- |
+| Taquicardia     | BPM > 100     |
+| Baixa Saturação | SpO₂ < 94%    |
+| Meta de Passos  | ≥ 5000 passos |
 
 ---
 
-## Fluxo de Reconexão
+# 🔄 Fluxo de Reconexão
 
-```
+```text
 loop()
- ├─ Wi-Fi desconectado?
- │   ├─ Intervalo ≥ 10s → tenta reconectar
- │   └─ Atualiza display e retorna
- ├─ MQTT desconectado?
- │   ├─ Intervalo ≥ 5s → tenta conectar + subscribe
- │   └─ Atualiza display e retorna
- └─ Tudo OK → lê sensores → publica a cada 5s → atualiza display
+
+├── WiFi conectado?
+│
+├── MQTT conectado?
+│
+├── Ler Sensores
+│
+├── Atualizar OLED
+│
+└── Publicar Dados
 ```
+
+Reconexões são realizadas automaticamente sem interromper a execução local.
 
 ---
 
-## Como Compilar e Gravar
+# 🚀 Executando o Projeto
 
-### Arduino IDE
+## Arduino IDE
 
-1. Instale o **ESP32 board package** via Boards Manager (URL: `https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json`).
-2. Instale todas as bibliotecas listadas em [Dependências](#dependências-de-software).
-3. Selecione a placa: `ESP32 Dev Module`.
-4. Ajuste `SSID`, `PASSWORD` e `BROKER_MQTT` no topo do arquivo.
-5. Compile e grave.
+### 1. Instale o suporte ESP32
 
-### PlatformIO
+```text
+https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
+```
+
+### 2. Instale as bibliotecas
+
+```text
+PubSubClient
+DHT Sensor Library
+Adafruit MPU6050
+Adafruit SSD1306
+Adafruit GFX
+ArduinoJson
+```
+
+### 3. Selecione a placa
+
+```text
+ESP32 Dev Module
+```
+
+### 4. Configure
+
+```cpp
+SSID
+PASSWORD
+BROKER_MQTT
+```
+
+### 5. Compile e Grave
+
+---
+
+# 💻 PlatformIO
 
 ```ini
 [env:esp32dev]
 platform = espressif32
 board = esp32dev
 framework = arduino
+
 lib_deps =
     knolleary/PubSubClient
     adafruit/DHT sensor library
@@ -178,36 +260,48 @@ lib_deps =
     bblanchon/ArduinoJson
 ```
 
-### Simulação (Wokwi)
+---
 
-Importe o arquivo `.ino` no [Wokwi](https://wokwi.com) com os seguintes componentes: ESP32, DHT22, potenciômetro no GPIO 34, MPU6050 e SSD1306 nos GPIOs 21/22.
+# 🌐 Simulação no Wokwi
+
+Componentes utilizados:
+
+* ESP32
+* DHT22
+* Potenciômetro
+* MPU6050
+* OLED SSD1306
+
+Todos conectados conforme a pinagem descrita anteriormente.
 
 ---
 
-## Estrutura do Projeto
+# 📂 Estrutura do Projeto
 
+```text
+SmartFit/
+│
+├── carefit_lamp003.ino
+├── Drawio.png
+└── README.md
 ```
-carefit-lamp003/
-├── carefit_lamp003.ino   # Firmware principal
-└── README.md             # Este arquivo
-```
 
 ---
 
-## Configurações Rápidas
+# 👨‍💻 Integrantes
 
-| Parâmetro | Constante | Padrão |
-|---|---|---|
-| Intervalo de publicação | `PUBLISH_INTERVAL` | 5.000 ms |
-| Retry MQTT | `MQTT_RETRY_INTERVAL` | 5.000 ms |
-| Retry Wi-Fi | `WIFI_RETRY_INTERVAL` | 10.000 ms |
-| Threshold de passo | `2.5` (m/s²) | hardcoded em `countSteps()` |
-| Meta de passos | `5000` | hardcoded em `publishMetrics()` |
+| Nome                           | RM     |
+| ------------------------------ | ------ |
+| Murilo Jeronimo Ferreira Nunes | 560641 |
+| Vinicius Kozonoe Guaglini      | 567264 |
+| Bruno Santos Castilho          | 566794 |
 
 ---
 
-## Integrantes
+<div align="center">
 
-Murilo Jeronimo Ferreira Nunes RM 560641
-Vinicius Kozonoe Guaglini RM  567264 
-Bruno Santos Castilho RM 5667994 
+### FIAP - Global Solution 2026
+
+SmartFit • IoT • Saúde Digital • ESP32 • MQTT • FIWARE
+
+</div>
